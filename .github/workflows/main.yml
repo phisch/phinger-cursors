@@ -64,3 +64,33 @@ jobs:
           files: ${{ env.BUILD_DIRECTORY }}/${{ env.ARCHIVE_NAME }}
           draft: true
           tag_name: ${{ job.export_cursor_theme.outputs.version }}
+
+  build_windows_cursor_theme_job:
+    runs-on: ubuntu-latest
+    name: Build Windows cursor theme
+    needs: [export_cursor_theme, build_cursor_theme_job]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build Windows cursor theme
+        run: node scripts/build-windows.mjs --zip
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: phinger-cursors-windows
+          path: build/windows/phinger-cursors-windows.zip
+      - name: Attach to draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/windows/phinger-cursors-windows.zip
+          draft: true
+          tag_name: ${{ needs.export_cursor_theme.outputs.version }}

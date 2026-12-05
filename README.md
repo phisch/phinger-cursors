@@ -58,6 +58,23 @@ wget -cO- https://github.com/phisch/phinger-cursors/releases/latest/download/phi
 
 This installs the cursor theme for your current user. To install for all users, extract into `/usr/share/icons` instead.
 
+### Windows
+
+Download `phinger-cursors-windows.zip` from the [latest release](https://github.com/phisch/phinger-cursors/releases/latest), extract it and open the folder of the variant you want (for example `phinger-cursors-light-20px`). Right-click `install.inf` and choose **Install**, then confirm the administrator prompt: the cursors are copied, the scheme is registered and preselected, and the Mouse Properties dialog opens with "Phinger Cursors …" already chosen in the scheme list — press OK. Windows fires that dialog through its RunOnce mechanism right after the installation, so it can take a few seconds to appear. `uninstall.bat` removes the scheme and its files again.
+
+All 17 Windows cursor slots are filled, including the handwriting pen slot (the phinger `pen` design). The "Pin" ("location select") and "Person" slots have no dedicated phinger designs, so they reuse the copy cursor — the arrow with a badge matches the badge style of the built-in Windows cursors.
+
+Every variant ships in three flavors: the default one embeds all cursor sizes from 24 to 128px, so Windows picks a sharp image for any display scaling. The standard Windows cursor is 32px at 100% scaling, and Windows always stretches a cursor canvas to that system size, which would turn a plain small image back into a normal-sized cursor — so the `-24px` and `-20px` variants draw their glyphs at that size centered on a standard 32px canvas instead, rendering genuinely smaller on 1080p screens at 100% scaling. The hand pointer renders one pixel smaller than the other designs at every size, since its glyph reads slightly larger.
+
+You can also build the Windows packages yourself with [Node.js](https://nodejs.org):
+
+```sh
+npm install
+npm run build:windows
+```
+
+This writes one folder per variant into `build/windows`, together with a `phinger-cursors-windows.zip` containing all of them.
+
 ## How to enable
 
 You might have a settings application installed that can do this for you like [GNOME Tweaks](https://gitlab.gnome.org/GNOME/gnome-tweaks), [nwg-look](https://github.com/nwg-piotr/nwg-look) or [lxappearance](https://wiki.lxde.org/en/LXAppearance). If you don't, enable the cursor theme as described below.
@@ -136,7 +153,9 @@ Each cursor contains information about which cursor and variant it belongs to, w
 
 Phinger Cursors are built using my [Cursor Theme Builder](https://github.com/phisch/cursor-theme-builder). It provides a JSON schema to describe a cursor theme, an exporter, that can create such a JSON file and assets from a Figma file, and a builder, which makes fully functioning X11 cursor theme variants from that. It also allows to transform cursors into left-handed versions, comes with an animation system and more.
 
-This repository contains [workflows](.github/workflows) to extract a cursor-theme.json and assets, and drafts a release with built cursor theme variants.
+For Windows, `scripts/build-windows.mjs` turns the same theme JSON into `.cur`/`.ani` packages: it rasterizes the sprites, reads the hotspot markers stored inside them, applies the left-handed flips, renders the spinner animations and packs everything into installable scheme folders following the positional slot order of the built-in Windows schemes.
+
+This repository contains [workflows](.github/workflows) to extract a cursor-theme.json and assets, and drafts a release with built cursor theme variants for X11 and Windows.
 
 ## License & Credits
 All assets, including the Figma document are licensed under the [CC-BY-SA-4.0 License](LICENSE).
